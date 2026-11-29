@@ -9,8 +9,4 @@ psycopg[binary]>=3.1,<4
 # Optional: shared cache -> redis>=5
 # Exact versions that passed QA are pinned in requirements.lock
 
-gunicorn
-dj-database-url
-psycopg2-binary
-python-dotenv
-whitenoise
+
