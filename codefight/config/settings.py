@@ -20,7 +20,7 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY (or DJANGO_DEBUG=1 for local development).")
 
-ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+ALLOWED_HOSTS = ['codefight-quiz.onrender.com', 'localhost', '127.0.0.1']
 # Set TRUST_PROXY=1 only when the app runs behind a reverse proxy you control (nginx, Render, Railway, Heroku ...)
 TRUST_PROXY = env_bool("TRUST_PROXY", False)
 
