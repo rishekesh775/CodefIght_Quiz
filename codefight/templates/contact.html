@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% tp "nav_contact" %}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <h1>{% t "contact_title" %}</h1>
+  <form method="post" class="form glass card" novalidate>{% csrf_token %}
+    <div class="hp" aria-hidden="true">{{ form.website }}</div>
+    {% for f in form.visible_fields %}{% if f.name != "website" %}
+    <label for="{{ f.id_for_label }}">{% if f.name == "name" %}{% t "c_name" %}{% elif f.name == "email" %}{% t "c_email" %}{% elif f.name == "subject" %}{% t "c_subject" %}{% else %}{% t "c_message" %}{% endif %}</label>
+    {{ f }}
+    {% for e in f.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {% endif %}{% endfor %}
+    {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
+    <button class="btn glow" type="submit">{% t "c_send" %}</button>
+  </form>
+  <div class="card glass contact-links">
+    <a href="mailto:rishekesh775@gmail.com">✉ rishekesh775@gmail.com</a>
+    <a href="https://www.linkedin.com/in/rishekesh" target="_blank" rel="noopener noreferrer">in LinkedIn: rishekesh</a>
+    <a href="https://github.com/rishekesh775" target="_blank" rel="noopener noreferrer">⌥ GitHub: rishekesh775</a>
+  </div>
+</section>
+{% endblock %}

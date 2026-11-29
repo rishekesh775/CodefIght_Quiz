@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% tp "nav_leaderboard" %}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <h1>{% t "lb_title" %}</h1>
+  <p class="chips"><a class="chip {% if not slug %}on{% endif %}" href="{% url 'leaderboard' %}">{% t "filter_all" %}</a>
+    {% for l in langs %}<a class="chip {% if slug == l.slug %}on{% endif %}" href="?lang={{ l.slug }}">{{ l.name }}</a>{% endfor %}</p>
+  <table class="table glass">
+    <thead><tr><th>#</th><th>{% t "player" %}</th><th>{% t "xp" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.pos }}</td><td>{{ r.name }}{% if r.rank %} <span class="muted small">{{ r.rank }}</span>{% endif %}</td><td>{{ r.xp }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">{% t "empty_title" %}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endblock %}

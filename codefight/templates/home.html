@@ -1,0 +1,91 @@
+{% extends "base.html" %}{% load static ui %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="logo-reveal" aria-hidden="true"><img src="{% static 'images/logo.svg' %}" alt="" width="96" height="96"></div>
+  <h1 class="glow-title">CODEFIGHT QUIZ</h1>
+  <p class="tagline">{% t "tagline" %}</p>
+  <h2 class="hero-title typing">{% t "hero_title" %}</h2>
+  <p class="lead">{% t "hero_sub" %}</p>
+  <div class="cta-row">
+    <a class="btn glow" href="{% if user.is_authenticated %}{% url 'languages' %}{% else %}{% url 'register' %}{% endif %}">{% t "cta_start" %}</a>
+    <a class="btn ghost" href="{% url 'languages' %}">{% t "cta_explore" %}</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b data-count="{{ stats.levels }}">0</b><span>{% t "stat_levels" %}</span></div>
+    <div class="stat"><b data-count="{{ stats.languages }}">0</b><span>{% t "stat_languages" %}</span></div>
+    <div class="stat"><b data-count="{{ stats.questions }}">0</b><span>{% t "stat_questions" %}</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>{% t "featured" %}</h2>
+  <div class="grid cards">
+    {% for l in languages %}
+    <a class="card glass lang-card" href="{% url 'language_detail' l.slug %}" style="--accent:{{ l.color }}">
+      <span class="lang-dot"></span>
+      <h3>{{ l.name }}</h3>
+      <p class="muted">{% tr l "description" %}</p>
+    </a>{% endfor %}
+  </div>
+</section>
+
+<section class="section split">
+  <div class="card glass" id="daily">
+    <h2>{% t "daily_title" %}</h2>
+    {% if not daily %}
+      <p class="muted">{% t "daily_none" %}</p>
+    {% elif not user.is_authenticated %}
+      <p>{% tr daily.question "text" %}</p>
+      <p class="muted">{% t "daily_login" %}</p>
+    {% else %}
+      <p class="q-text">{% tr daily.question "text" %}</p>
+      {% if daily.question.code %}<pre class="code"><code>{{ daily.question.code }}</code></pre>{% endif %}
+      <div class="options" id="daily-options" data-played="{{ daily_played|yesno:'1,0' }}">
+        {% for o in daily_options %}<button type="button" class="option{% if daily_played and o.id == daily_correct_id %} correct{% endif %}" data-option="{{ o.id }}"{% if daily_played %} disabled{% endif %}>{% tr o "text" %}</button>{% endfor %}
+      </div>
+      <p id="daily-result" class="result-line" aria-live="polite">{% if daily_played %}{% t "daily_played" %} {% tr daily.question "explanation" %}{% endif %}</p>
+    {% endif %}
+  </div>
+  <div class="card glass">
+    {% if user.is_authenticated %}
+      <h2>{% t "streak" %}</h2>
+      <p class="big">🔥 {{ user.profile.streak }}</p>
+      <p class="muted">{{ done }} / {{ total_levels }} {% t "stat_levels" %}</p>
+      <div class="bar"><i style="width:{% widthratio done total_levels 100 %}%"></i></div>
+    {% else %}
+      <h2>{% t "streak" %}</h2><p class="big">🔥 0</p>
+      <a class="btn sm" href="{% url 'register' %}">{% t "nav_signup" %}</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section split">
+  <div>
+    <h2>{% t "d_badges" %}</h2>
+    <div class="badges">{% for a in achievements %}<div class="badge glass" title="{{ a.description_en }}"><span>{{ a.icon }}</span>{% tr a "name" %}</div>{% endfor %}</div>
+  </div>
+  <div>
+    <h2>{% t "top_players" %}</h2>
+    <ol class="lb-mini glass">
+      {% for p in top %}<li><span>{{ p.user.get_username }}</span><b>{{ p.xp }} XP</b></li>{% empty %}<li class="muted">—</li>{% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <h2>{% t "testimonials" %}</h2>
+  <div class="grid cards">
+    <blockquote class="card glass">“I finally understood loops after the level 41 quiz.”<footer class="muted">{% t "sample_learner" %} · {% t "sample_note" %}</footer></blockquote>
+    <blockquote class="card glass">“தமிழில் விளக்கங்கள் படிப்பது எளிதாக இருக்கிறது.”<footer class="muted">{% t "sample_learner" %} · {% t "sample_note" %}</footer></blockquote>
+    <blockquote class="card glass">“हिंदी में समझाए गए जवाब बहुत काम आए।”<footer class="muted">{% t "sample_learner" %} · {% t "sample_note" %}</footer></blockquote>
+  </div>
+</section>
+
+<section class="section narrow">
+  <h2>{% t "faq" %}</h2>
+  <details class="card glass"><summary>{% t "faq_q1" %}</summary><p>{% t "faq_a1" %}</p></details>
+  <details class="card glass"><summary>{% t "faq_q2" %}</summary><p>{% t "faq_a2" %}</p></details>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% load static %}{% static 'js/daily.js' %}" defer></script>{% endblock %}

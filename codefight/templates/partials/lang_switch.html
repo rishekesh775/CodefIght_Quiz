@@ -1,0 +1,11 @@
+{% load ui %}
+<div class="lang-switch" role="group" aria-label="Language">
+  <button class="btn ghost sm lang-btn" type="button" id="lang-btn" aria-haspopup="true" aria-expanded="false">
+    <span aria-hidden="true">🌐</span> <span id="lang-current">{{ ui_lang|upper }}</span>
+  </button>
+  <ul class="lang-list glass" id="lang-list" hidden>
+    <li><button type="button" data-lang="en">English</button></li>
+    <li><button type="button" data-lang="ta">தமிழ்</button></li>
+    <li><button type="button" data-lang="hi">हिन्दी</button></li>
+  </ul>
+</div>

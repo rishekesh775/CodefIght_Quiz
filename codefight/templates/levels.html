@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% load ui static %}
+{% block title %}{{ lang_obj.name }}{% endblock %}
+{% block bodyattrs %}data-theme-key="{{ lang_obj.theme }}" data-color="{{ lang_obj.color }}" data-slug="{{ lang_obj.slug }}"{% endblock %}
+{% block content %}
+<div id="intro" class="intro" data-skip="{% if user.is_authenticated and user.profile.skip_intro %}1{% else %}0{% endif %}" hidden>
+  <div class="intro-inner">
+    <pre id="intro-lines" class="code"></pre>
+    <div class="cta-row">
+      <button class="btn ghost sm" id="intro-skip" type="button">{% t "skip_anim" %}</button>
+      <label class="check"><input type="checkbox" id="intro-remember"> {% t "remember_skip" %}</label>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <nav class="crumbs"><a href="{% url 'home' %}">{% t "nav_home" %}</a> / <a href="{% url 'languages' %}">{% t "nav_languages" %}</a> / {{ lang_obj.name }}</nav>
+  <div class="lang-head" style="--accent:{{ lang_obj.color }}">
+    <div><h1>{{ lang_obj.name }}</h1><p class="muted">{% tr lang_obj "description" %}</p></div>
+    <div>
+      <p class="big">{{ done_count }} / 100</p>
+      {% if user.is_authenticated %}<button class="icon-btn fav-btn" data-slug="{{ lang_obj.slug }}" aria-pressed="{{ is_fav|yesno:'true,false' }}" aria-label="{% tp 'favorite' %}">{% if is_fav %}★{% else %}☆{% endif %}</button>{% endif %}
+    </div>
+  </div>
+  {% if not user.is_authenticated %}<p class="notice glass">{% t "demo_note" %}</p>{% endif %}
+
+  <form class="filters" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="{% tp 'search_ph' %}" data-tph="search_ph" aria-label="{% tp 'search_ph' %}">
+    <select name="difficulty" aria-label="{% tp 'difficulty' %}">
+      <option value="">{% tp 'filter_all' %}</option>
+      <option value="easy" {% if diff == "easy" %}selected{% endif %}>{% tp 'easy' %}</option>
+      <option value="medium" {% if diff == "medium" %}selected{% endif %}>{% tp 'medium' %}</option>
+      <option value="hard" {% if diff == "hard" %}selected{% endif %}>{% tp 'hard' %}</option>
+    </select>
+    <select name="status" aria-label="{% tp 'status' %}">
+      <option value="">{% tp 'filter_all' %}</option>
+      <option value="open" {% if status == "open" %}selected{% endif %}>{% tp 'open_status' %}</option>
+      <option value="completed" {% if status == "completed" %}selected{% endif %}>{% tp 'done_status' %}</option>
+      <option value="locked" {% if status == "locked" %}selected{% endif %}>{% tp 'locked' %}</option>
+    </select>
+    <button class="btn sm" type="submit">{% tp 'ok' %}</button>
+  </form>
+
+  <div class="grid levels">
+    {% for r in rows %}
+    <article class="card glass level {{ r.state }}">
+      <div class="level-top"><b>{% t "level" %} {{ r.obj.number }}</b>
+        <span class="pill {{ r.obj.difficulty }}">{% t r.obj.difficulty %}</span></div>
+      <h3>{% tr r.obj "title" %}</h3>
+      <p class="muted small">{{ r.obj.qcount }} {% t "questions" %} · {% t "best" %}: {{ r.best }}</p>
+      <div class="bar" title="{% tp 'completion' %}"><i style="width:{{ r.pct }}%"></i></div>
+      <p class="muted small">{% t "completion" %}: {{ r.pct }}%</p>
+      {% if not r.unlocked %}<span class="locked-tag">🔒 {% t "locked" %}</span>
+      {% elif r.obj.qcount == 0 %}<span class="muted small">{% t "coming_soon" %}</span>
+      {% else %}<a class="btn sm" href="{% url 'quiz' lang_obj.slug r.obj.number %}">{% if r.state == "completed" %}{% t "continue" %}{% else %}{% t "start" %}{% endif %}</a>{% endif %}
+    </article>
+    {% empty %}
+    <div class="empty card glass"><h3>{% t "empty_title" %}</h3><p class="muted">{% t "empty_body" %}</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/daily.js' %}" defer></script>{% endblock %}

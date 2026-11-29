@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Import" class="default">
+</form>
+{% if report %}
+  <h2>Imported: {{ report.created }}</h2>
+  {% if report.errors %}
+    <h3>{{ report.errors|length }} problem(s)</h3>
+    <ul>{% for e in report.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+{% endif %}
+{% endblock %}

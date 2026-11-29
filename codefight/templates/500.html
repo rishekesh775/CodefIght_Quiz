@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}500{% endblock %}
+{% block content %}
+<section class="section narrow center"><p class="big">500</p><h1>{% t "servererr" %}</h1>
+<a class="btn glow" href="{% url 'home' %}">{% t "go_home" %}</a></section>
+{% endblock %}

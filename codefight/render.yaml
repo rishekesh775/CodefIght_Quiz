@@ -1,0 +1,45 @@
+# Render Blueprint: one web service + one PostgreSQL database.
+databases:
+  - name: codefight-db
+    plan: free
+    databaseName: codefight
+    user: codefight
+
+services:
+  - type: web
+    name: codefight-quiz
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_ENGINE
+        value: postgres
+      - key: DB_NAME
+        fromDatabase:
+          name: codefight-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: codefight-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: codefight-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: codefight-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: codefight-db
+          property: port

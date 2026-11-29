@@ -1,0 +1,75 @@
+{% load static ui %}<!doctype html>
+<html lang="{{ ui_lang }}" data-theme="{{ ui_theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf_token }}">
+<meta name="description" content="CODEFIGHT QUIZ - learn programming with quizzes in English, Tamil and Hindi.">
+<title>{% block title %}CODEFIGHT QUIZ{% endblock %} | CODEFIGHT QUIZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}" {% block bodyattrs %}{% endblock %}>
+<canvas id="bg" aria-hidden="true"></canvas>
+<a class="skip-link" href="#main">{% tp "skip_content" %}</a>
+
+<header class="nav glass">
+  <a class="brand" href="{% url 'home' %}"><img class="logo-img" src="{% static 'images/logo.svg' %}" alt="" width="34" height="34"> CODEFIGHT <b>QUIZ</b></a>
+  <button class="burger" id="burger" aria-label="{% tp 'menu' %}" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  <nav id="menu" class="menu">
+    <a href="{% url 'home' %}">{% t "nav_home" %}</a>
+    <a href="{% url 'about' %}">{% t "nav_about" %}</a>
+    <a href="{% url 'languages' %}">{% t "nav_languages" %}</a>
+    <a href="{% url 'dashboard' %}">{% t "nav_dashboard" %}</a>
+    <a href="{% url 'leaderboard' %}">{% t "nav_leaderboard" %}</a>
+    <a href="{% url 'contact' %}">{% t "nav_contact" %}</a>
+    <div class="menu-tools">
+      {% include "partials/lang_switch.html" %}
+      <button class="icon-btn" id="theme-toggle" title="{% tp 'toggle_theme' %}" data-tph-title="toggle_theme" aria-label="{% tp 'toggle_theme' %}">◐</button>
+      {% if user.is_authenticated %}
+        <details class="profile-menu">
+          <summary>{% if user.profile.avatar %}<img class="avatar" src="{{ user.profile.avatar.url }}" alt="{% tp 'avatar_alt' %}" width="24" height="24">{% endif %}{{ user.get_username }}</summary>
+          <div class="dropdown glass">
+            <a href="{% url 'profile' %}">{% t "nav_profile" %}</a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% t "nav_logout" %}</button></form>
+          </div>
+        </details>
+      {% else %}
+        <a class="btn ghost sm" href="{% url 'login' %}">{% t "nav_login" %}</a>
+        <a class="btn sm" href="{% url 'register' %}">{% t "nav_signup" %}</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+
+<div id="toasts" class="toasts" aria-live="polite">
+  {% for m in messages %}<div class="toast {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+</div>
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div><a class="brand" href="{% url 'home' %}"><img class="logo-img" src="{% static 'images/logo.svg' %}" alt="" width="34" height="34"> CODEFIGHT <b>QUIZ</b></a>
+      <p class="muted">{% t "tagline" %}</p></div>
+    <div><h4>{% t "footer_links" %}</h4>
+      <a href="{% url 'languages' %}">{% t "nav_languages" %}</a>
+      <a href="{% url 'leaderboard' %}">{% t "nav_leaderboard" %}</a>
+      <a href="{% url 'about' %}">{% t "nav_about" %}</a>
+      <a href="{% url 'contact' %}">{% t "nav_contact" %}</a></div>
+    <div><h4>{% t "nav_contact" %}</h4>
+      <a href="mailto:rishekesh775@gmail.com">✉ rishekesh775@gmail.com</a>
+      <a href="https://www.linkedin.com/in/rishekesh" target="_blank" rel="noopener noreferrer">in LinkedIn</a>
+      <a href="https://github.com/rishekesh775" target="_blank" rel="noopener noreferrer">⌥ GitHub</a></div>
+  </div>
+  <p class="muted center">&copy; CODEFIGHT QUIZ</p>
+</footer>
+
+{{ ui_strings|json_script:"ui-strings" }}
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

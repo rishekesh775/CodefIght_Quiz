@@ -1,0 +1,10 @@
+# Core (tested with Django 5.2 LTS)
+Django>=5.2.8,<5.3
+Pillow>=10.3
+# Recommended for production
+whitenoise>=6.6,<7
+gunicorn>=22
+# PostgreSQL driver (used when DB_ENGINE=postgres)
+psycopg[binary]>=3.1,<4
+# Optional: shared cache -> redis>=5
+# Exact versions that passed QA are pinned in requirements.lock

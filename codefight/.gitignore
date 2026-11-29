@@ -1,0 +1,16 @@
+db.sqlite3
+media/
+staticfiles/
+__pycache__/
+*.pyc
+.env
+venv/
+.venv/
+env/
+*.sqlite3
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+README.md

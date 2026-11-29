@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}404{% endblock %}
+{% block content %}
+<section class="section narrow center"><p class="big">404</p><h1>{% t "notfound" %}</h1>
+<a class="btn glow" href="{% url 'home' %}">{% t "go_home" %}</a></section>
+{% endblock %}

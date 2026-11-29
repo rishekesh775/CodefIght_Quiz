@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% tp "nav_profile" %}{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <h1>{% t "nav_profile" %}</h1>
+  <p class="muted">{{ user.get_username }} · {{ user.profile.xp }} XP · {{ user.profile.rank }}</p>
+  <form method="post" enctype="multipart/form-data" class="form glass card">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">{% t "save" %}</button>
+  </form>
+  <div class="badges">{% for b in badges %}<div class="badge glass"><span>{{ b.achievement.icon }}</span>{% tr b.achievement "name" %}</div>{% endfor %}</div>
+</section>
+{% endblock %}

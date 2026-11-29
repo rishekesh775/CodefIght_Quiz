@@ -1,0 +1,4 @@
+{% extends "registration/_form.html" %}{% load ui %}
+{% block heading %}{% t "login_title" %}{% endblock %}
+{% block extra %}<p><a href="{% url 'password_reset' %}">{% t "forgot" %}</a> · <a href="{% url 'register' %}">{% t "nav_signup" %}</a></p>{% endblock %}
+{% block submit %}{% t "nav_login" %}{% endblock %}

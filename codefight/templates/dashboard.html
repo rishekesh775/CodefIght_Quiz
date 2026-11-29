@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load ui static %}
+{% block title %}{% tp "nav_dashboard" %}{% endblock %}
+{% block content %}
+<section class="section">
+  <h1>{% t "welcome" %}, {{ user.get_username }}</h1>
+  <div class="stats">
+    <div class="stat"><b>{{ attempts_count }}</b><span>{% t "d_attempts" %}</span></div>
+    <div class="stat"><b>{{ levels_done }}</b><span>{% t "d_levels" %}</span></div>
+    <div class="stat"><b>{{ profile.xp }}</b><span>{% t "xp" %} · {% t "d_rank" %}: {{ profile.rank }}</span></div>
+    <div class="stat"><b>{{ avg_accuracy }}%</b><span>{% t "d_accuracy" %}</span></div>
+    <div class="stat"><b>🔥 {{ profile.streak }}</b><span>{% t "streak" %}</span></div>
+  </div>
+  <div class="cta-row">
+    {% if unfinished %}<a class="btn glow" href="{% url 'quiz' unfinished.level.language.slug unfinished.level.number %}">▶ {{ unfinished.level.language.name }} · {% t "level" %} {{ unfinished.level.number }}</a>{% endif %}
+    {% if recommended %}<a class="btn" href="{% url 'quiz' recommended.language.slug recommended.number %}">{% t "d_next" %}: {{ recommended.language.name }} {{ recommended.number }}</a>{% endif %}
+  </div>
+</section>
+
+<section class="section split">
+  <div class="card glass"><h2>{% t "d_weekly" %}</h2><canvas id="weekly" height="160"></canvas></div>
+  <div class="card glass"><h2>{% t "d_by_lang" %}</h2><canvas id="bylang" height="160"></canvas></div>
+</section>
+
+<section class="section split">
+  <div class="card glass"><h2>{% t "d_recent" %}</h2>
+    {% for a in recent %}<p class="row"><span>{{ a.level.language.name }} · {% t "level" %} {{ a.level.number }}</span><b>{{ a.score }}/{{ a.total }} · {{ a.accuracy }}%</b></p>
+    {% empty %}<p class="muted">{% t "d_empty" %}</p><a class="btn sm" href="{% url 'languages' %}">{% t "cta_explore" %}</a>{% endfor %}
+  </div>
+  <div class="card glass"><h2>{% t "d_badges" %}</h2>
+    <div class="badges">{% for b in badges %}<div class="badge"><span>{{ b.achievement.icon }}</span>{% tr b.achievement "name" %}</div>{% empty %}<p class="muted">—</p>{% endfor %}</div>
+  </div>
+</section>
+{{ weekly|json_script:"weekly-data" }}
+{{ by_lang_json|json_script:"bylang-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/vendor/chart.umd.js' %}" defer></script>
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+{% endblock %}

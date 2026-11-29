@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% load ui static %}
+{% block title %}{{ lang_obj.name }} {{ level.number }}{% endblock %}
+{% block bodyclass %}quiz-page{% endblock %}
+{% block bodyattrs %}data-theme-key="{{ lang_obj.theme }}" data-color="{{ lang_obj.color }}"{% endblock %}
+{% block content %}
+<section class="section quiz" id="quiz"
+  data-level-id="{{ level.id }}" data-back="{% url 'language_detail' lang_obj.slug %}"
+  data-start="{% url 'api_start' %}" data-answer="{% url 'api_answer' %}" data-finish="{% url 'api_finish' %}">
+  <nav class="crumbs"><a href="{% url 'languages' %}">{% t "nav_languages" %}</a> / <a href="{% url 'language_detail' lang_obj.slug %}" id="exit-link">{{ lang_obj.name }}</a> / {% t "level" %} {{ level.number }}</nav>
+  <h1 class="h-sm">{{ lang_obj.name }} · {% t "level" %} {{ level.number }} — {% tr level "title" %}</h1>
+
+  <div id="quiz-loading" class="skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="quiz-error" class="notice glass" hidden></div>
+
+  <div id="quiz-body" hidden>
+    <div class="quiz-bar">
+      <span><span data-t="q_counter">{% tp 'q_counter' %}</span> <b id="q-num">1</b> <span data-t="of">{% tp 'of' %}</span> <b id="q-total">{{ qcount }}</b></span>
+      <span class="timer" id="timer" aria-live="off">--</span>
+      <span class="tools">
+        <button class="icon-btn" id="mute-btn" type="button" aria-pressed="false" title="{% tp 'mute' %}">🔊</button>
+        <button class="icon-btn" id="fs-btn" type="button" title="{% tp 'fullscreen' %}">⛶</button>
+      </span>
+    </div>
+    <div class="bar big-bar"><i id="progress" style="width:0"></i></div>
+
+    <div class="quiz-grid">
+      <div class="card glass q-card">
+        <p class="q-text" id="q-text"></p>
+        <pre class="code" id="q-code" hidden><code></code></pre>
+        <div class="options" id="options" role="radiogroup"></div>
+        <p class="hint" id="hint" hidden></p>
+        <div id="feedback" class="feedback" hidden aria-live="polite"><b id="fb-title"></b><p id="fb-text"></p></div>
+        <div class="cta-row">
+          <button class="btn ghost sm" id="prev-btn" type="button">{% t "prev" %}</button>
+          <button class="btn ghost sm" id="hint-btn" type="button">{% t "hint" %}</button>
+          <button class="btn ghost sm" id="review-btn" type="button" aria-pressed="false">{% t "review" %}</button>
+          <button class="btn" id="submit-btn" type="button">{% t "submit" %}</button>
+          <button class="btn" id="next-btn" type="button" hidden>{% t "next" %}</button>
+          <button class="btn glow" id="finish-btn" type="button" hidden>{% t "finish" %}</button>
+        </div>
+      </div>
+      <aside class="card glass nav-panel"><div id="qnav" class="qnav"></div>
+        <p class="muted small">1–4 · Enter · ← →</p></aside>
+    </div>
+  </div>
+
+  <div id="result" class="card glass result" hidden>
+    <h2>{% t "result_title" %}</h2>
+    <p class="big" id="r-score"></p>
+    <div class="stats">
+      <div class="stat"><b id="r-acc"></b><span>{% t "accuracy" %}</span></div>
+      <div class="stat"><b id="r-xp"></b><span>{% t "xp" %}</span></div>
+      <div class="stat"><b id="r-time"></b><span>{% t "time" %}</span></div>
+    </div>
+    <p id="r-msg"></p>
+    <div id="r-badges"></div>
+    <div class="cta-row">
+      <a class="btn ghost" id="r-back" href="#">{% t "back_levels" %}</a>
+      <a class="btn glow" id="r-next" href="#" hidden>{% t "next_level" %}</a>
+    </div>
+  </div>
+</section>
+
+<dialog id="exit-dialog" class="glass dialog">
+  <h3>{% t "exit_title" %}</h3><p class="muted">{% t "exit_body" %}</p>
+  <div class="cta-row"><button class="btn ghost sm" id="stay" type="button">{% t "stay" %}</button><button class="btn sm" id="leave" type="button">{% t "leave" %}</button></div>
+</dialog>
+<canvas id="confetti" aria-hidden="true"></canvas>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/quiz.js' %}" defer></script>{% endblock %}
